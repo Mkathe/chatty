@@ -1,0 +1,38 @@
+services:
+  chatty-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: chatty_api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: ${POSTGRES_HOST}
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DATABASE: ${POSTGRES_DATABASE}
+      POSTGRES_USER: ${POSTGRES_USER}
+      PORT: ${PORT}
+      JWT_KEY: ${JWT_KEY}
+      MIGRATION_PATH: ${MIGRATION_PATH}
+      CONN_DB_POSTGRES: ${CONN_DB_POSTGRES}
+    depends_on:
+      - postgres_chatty
+  postgres_chatty:
+    image: postgres:15
+    container_name: postgres_chatty
+    ports:
+      - "7500:5432"
+    restart: always
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DATABASE}
+    volumes:
+      - data_chatty:/var/lib/postgresql/data
+volumes:
+  data_chatty:
