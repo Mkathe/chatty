@@ -9,10 +9,10 @@ import (
 
 func (s *server) useMiddlewares() {
 	s.app.Use(cors.New(cors.Config{
-		AllowMethods:     "GET, POST, PATCH, DELETE",
+		AllowMethods:     "GET, POST, PATCH, DELETE, OPTIONS",
 		AllowHeaders:     "Origin, Content-Type, Accept, Authorization",
 		AllowCredentials: true,
-		AllowOrigins:     "http://localhost:63342, http://127.0.0.1:63342",
+		AllowOrigins:     "http://localhost:63342, http://127.0.0.1:63342, http://localhost:5173",
 	}))
 
 	prometheus := fiberprometheus.New("chatty")

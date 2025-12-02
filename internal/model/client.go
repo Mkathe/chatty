@@ -2,6 +2,7 @@ package model
 
 import (
 	"bytes"
+	"chatty/pkg/sanitize"
 	"log"
 	"time"
 
@@ -49,11 +50,12 @@ func (c *Client) ReadPump() {
 		}
 
 		msg := bytes.TrimSpace(bytes.Replace(message, []byte("\n"), []byte(" "), -1))
-		fullMsg := []byte(c.Username + ": " + string(msg))
+		cleanMsg := sanitize.CleanMessage(string(msg))
+		fullMsg := []byte(c.Username + ": " + cleanMsg)
 		c.Hub.Broadcast <- fullMsg
 
 		if c.HandleMessage != nil {
-			go c.HandleMessage(c, string(msg))
+			go c.HandleMessage(c, cleanMsg)
 		}
 	}
 }

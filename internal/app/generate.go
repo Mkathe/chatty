@@ -21,7 +21,6 @@ func (s *server) generate() error {
 		JSONFormat: true,
 	})
 	s.app = fiber.New()
-	println(config.Get().DBUser, config.Get().DBPassword, config.Get().DBHost, config.Get().DBPort, config.Get().DBName)
 	db, err := postgres.LoadDatabase(fmt.Sprintf(
 		"postgresql://%s:%s@%s:%s/%s?sslmode=disable",
 		config.Get().DBUser,
@@ -47,7 +46,6 @@ func (s *server) generate() error {
 	s.storeHub = store.NewStoreHub(s.db, s.logger)
 	s.storeUser = store.NewStoreUser(s.db, s.logger)
 	s.storeMessage = store.NewStoreMessage(s.db, s.logger)
-
 	err = s.initHubsFromDB()
 	if err != nil {
 		return err

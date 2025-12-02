@@ -248,5 +248,7 @@ func (s *server) DeleteHub(ctx *fiber.Ctx) error {
 		}
 		return ctx.Status(fiber.StatusInternalServerError).JSON("Failed to delete hub")
 	}
+
+	delete(s.hubs, hubIdUUID)
 	return ctx.Status(fiber.StatusOK).JSON("Hub deleted")
 }

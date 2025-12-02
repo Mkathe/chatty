@@ -2,6 +2,7 @@ package app
 
 import (
 	"chatty/internal/model"
+	"chatty/pkg/sanitize"
 	"context"
 	"net/http"
 
@@ -15,7 +16,7 @@ func (s *server) RunWs(hub *model.Hub, userId uuid.UUID, w http.ResponseWriter, 
 		return
 	}
 
-	username := r.URL.Query().Get("username")
+	username := sanitize.CleanStrict(r.URL.Query().Get("username"))
 	if username == "" {
 		username = "Anonymous"
 	}
@@ -27,10 +28,11 @@ func (s *server) RunWs(hub *model.Hub, userId uuid.UUID, w http.ResponseWriter, 
 		Username: username,
 		UserId:   userId}
 	client.HandleMessage = func(client *model.Client, msg string) {
+		cleanMsg := sanitize.CleanMessage(msg)
 		err = s.storeMessage.SaveMessage(context.Background(), &model.Message{
 			HubId:    hub.Id,
-			Username: username,
-			Content:  msg,
+			Username: client.Username,
+			Content:  cleanMsg,
 			UserId:   userId,
 		})
 		if err != nil {
@@ -46,7 +48,7 @@ func (s *server) RunWs(hub *model.Hub, userId uuid.UUID, w http.ResponseWriter, 
 			return
 		} else {
 			for _, msg := range messages {
-				client.Send <- []byte(msg.Username + ": " + msg.Content)
+				client.Send <- []byte(sanitize.CleanStrict(msg.Username) + ": " + sanitize.CleanMessage(msg.Content))
 			}
 		}
 
